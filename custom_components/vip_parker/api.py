@@ -22,10 +22,11 @@ def _is_unauth(status, error):
 
 
 class VipParkerApi:
-    def __init__(self, session: ClientSession, access_token=None, refresh_token=None, on_tokens=None):
+    def __init__(self, session: ClientSession, access_token=None, refresh_token=None, on_tokens=None, push_token=""):
         self._session = session
         self.access_token = access_token
         self.refresh_token = refresh_token
+        self.push_token = push_token
         self._on_tokens = on_tokens
         self._app_key = base64.b64encode(APP_KEY.encode()).decode()  # login sends the key base64-encoded
         self._refresh_lock = asyncio.Lock()
@@ -116,7 +117,7 @@ class VipParkerApi:
             "POST", "Account/VerifyAuthorizationCode", auth=False,
             body={
                 "phoneNumber": phone, "countryCode": country, "authorizationCode": code,
-                "osType": 2, **DEVICE_PROFILE,
+                "osType": 2, "pushNotificationToken": self.push_token, **DEVICE_PROFILE,
             },
         )
         token = data["jwtToken"]
@@ -125,7 +126,7 @@ class VipParkerApi:
         return data
 
     async def async_register_device(self):
-        await self._call("PATCH", "VipDevice", body=dict(DEVICE_PROFILE))
+        await self._call("PATCH", "VipDevice", body={**DEVICE_PROFILE, "pushNotificationToken": self.push_token})
 
     async def async_get_cars(self):
         return await self._call("GET", "VipCar") or []

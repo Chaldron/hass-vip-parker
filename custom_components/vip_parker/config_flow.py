@@ -1,10 +1,12 @@
+from uuid import uuid4
+
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import VipParkerApi, VipParkerError
-from .const import DOMAIN
+from .const import CONF_PUSH_TOKEN, DOMAIN
 
 
 class VipParkerConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -13,7 +15,7 @@ class VipParkerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _async_send_code(self, user_input):
         self._phone = user_input["phone"]
         self._country = user_input["country"]
-        self._api = VipParkerApi(async_get_clientsession(self.hass))
+        self._api = VipParkerApi(async_get_clientsession(self.hass), push_token=f"ha-{uuid4()}")
         await self._api.async_send_code(self._phone, self._country)
 
     async def async_step_user(self, user_input=None):
@@ -48,6 +50,7 @@ class VipParkerConfigFlow(ConfigFlow, domain=DOMAIN):
                     data={
                         "access_token": self._api.access_token,
                         "refresh_token": self._api.refresh_token,
+                        CONF_PUSH_TOKEN: self._api.push_token,
                         "vip_id": data["vipId"],
                         "phone": self._phone,
                         "country": self._country,
@@ -101,6 +104,7 @@ class VipParkerConfigFlow(ConfigFlow, domain=DOMAIN):
                     data_updates={
                         "access_token": self._api.access_token,
                         "refresh_token": self._api.refresh_token,
+                        CONF_PUSH_TOKEN: self._api.push_token,
                         "phone": self._phone,
                         "country": self._country,
                     },

@@ -1,4 +1,5 @@
 DOMAIN = "vip_parker"
+CONF_PUSH_TOKEN = "push_token"
 BASE_URL = "https://vipparkerapi.smsvalet.com/api/v2/"
 APP_KEY = "FGVDFC4C5NE1SDOCMLGNASK1C06ZVWC2W1ABPLWX4MTRUNB75IB0A0KAHWCZUGR3WHG1LLKNVTSBLRSGMZOW"
 # Poll slowly while nothing is happening; poll fast only while a request is in
@@ -14,7 +15,6 @@ DEVICE_PROFILE = {
     "cultureName": "en-US",
     "appVersion": "4.4.0",
     "osVersion": "15",
-    "pushNotificationToken": "",
 }
 DEVICE_REGISTER_SECONDS = 24 * 3600
 
